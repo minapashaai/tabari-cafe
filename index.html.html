@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#241812">
+<title>منوی کافه طَبَری</title>
+<style>
+:root{--ink:#2b1d17;--muted:#806d60;--cream:#f7f1e8;--paper:#fffaf3;--gold:#b58a54;--line:#e8dccd}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}
+header{background:linear-gradient(145deg,#211610,#493024);color:#fff7ed;text-align:center;padding:38px 20px 30px}
+.kicker{font-size:11px;letter-spacing:4px;color:#d8b98f;margin-bottom:12px}
+h1{font-family:Georgia,serif;font-size:42px;font-weight:500;letter-spacing:1px;margin:0}
+.subtitle{font-size:13px;color:#e3d2c1;margin:10px 0 0}
+.rule{width:48px;height:1px;background:var(--gold);margin:22px auto 0}
+main{max-width:760px;margin:auto;padding:25px 16px 55px}
+.intro{text-align:center;color:var(--muted);font-size:13px;line-height:2;margin:0 auto 25px;max-width:520px}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+.tab{border:1px solid var(--line);background:transparent;color:var(--ink);padding:10px 17px;border-radius:30px;font-size:13px;cursor:pointer}
+.tab.active{background:var(--ink);color:#fff7ed;border-color:var(--ink)}
+.section{margin:26px 0}
+.section h2{font-size:19px;font-weight:600;margin:0 0 5px}
+.section .en{font-family:Georgia,serif;color:var(--gold);font-size:11px;letter-spacing:2px;direction:ltr;text-align:right}
+.items{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
+.item{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:15px 15px 13px;min-height:105px}
+.item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.item h3{font-size:14px;margin:0 0 7px;font-weight:650}
+.desc{font-size:11px;line-height:1.9;color:var(--muted);margin:0}
+.price{white-space:nowrap;color:#8c6237;font-size:12px;font-weight:700;min-width:72px;text-align:left}
+.price[contenteditable=true]{outline:1px dashed #c7a77e;border-radius:5px;padding:3px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 20px 35px}
+#editbar{position:fixed;bottom:14px;left:14px;right:14px;display:flex;justify-content:center;pointer-events:none}
+#editbtn{pointer-events:auto;border:0;border-radius:30px;padding:12px 19px;background:#2b1d17;color:white;font-size:12px;box-shadow:0 5px 20px #0002}
+.note{display:none;background:#fff2d9;color:#6b4c27;border-radius:10px;padding:10px 12px;font-size:11px;line-height:1.8;margin:0 0 18px}
+body.editing .note{display:block}
+@media(max-width:520px){.items{grid-template-columns:1fr}h1{font-size:37px}.item{min-height:0}}
+@media print{#editbar,.tabs,.note{display:none!important}body{background:white}header{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">COFFEE · DESSERT · MOMENTS</div>
+  <h1>طَبَری</h1>
+  <p class="subtitle">منوی کافه</p>
+  <div class="rule"></div>
+</header>
+<main>
+  <p class="intro">یک مکث کوتاه، یک فنجان قهوه و لحظه‌ای برای خودت.</p>
+  <div class="note">حالت ویرایش فعاله؛ روی قیمت‌ها بزن و مبلغ دلخواه رو وارد کن. تغییرات روی همین مرورگر ذخیره می‌شن.</div>
+  <nav class="tabs">
+    <button class="tab active" data-target="hot">قهوه گرم</button>
+    <button class="tab" data-target="cold">قهوه سرد</button>
+    <button class="tab" data-target="dessert">دسر</button>
+  </nav>
+
+  <section class="section" id="hot">
+    <h2>قهوه‌های گرم</h2><div class="en">HOT COFFEE</div>
+    <div class="items">
+      <article class="item"><div class="item-top"><div><h3>اسپرسو</h3><p class="desc">شات قهوه غلیظ با کرمای خوش‌عطر</p></div><div class="price" data-price="hot-1">— تومان</div></div></article>
+      <article class="item"><div class="item-top"><div><h3>آمریکانو</h3><p class="desc">اسپرسو و آب داغ؛ ساده و متعادل</p></div><div class="price" data-price="hot-2">— تومان</div></div></article>
+      <article class="item"><div class="item-top"><div><h3>کاپوچینو</h3><p class="desc">اسپرسو، شیر بخار داده و فوم لطیف</p></div><div class="price" data-price="hot-3">— تومان</div></div></article>
+      <article class="item"><div class="item-top"><div><h3>کافه لاته</h3><p class="desc">اسپرسو با شیر گرم و لایه‌ای از فوم</p></div><div class="price" data-price="hot-4">— تومان</div></div></article>
+      <article class="item"><div class="item-top"><div><h3>فلت وایت</h3><p class="desc">قهوه‌ای قوی با شیر میکروفوم یکدست</p></div><div class="price" data-price="hot-5">— تومان</div></div></article>
+      <article class="item"><div class="item-top"><div><h3>موکا</h3><p class="desc">ترکیب اسپرسو، شکلات و شیر</p></div><div class="price" data-price="hot-6">— تومان</div></div></article>
+    </div>
+  </section>
+
+  <section class="section" id="cold" hidden>
+    <h2>قهوه‌های سرد</h2><div class="en">ICED COFFEE</div>
+    <div class="items">
+      <article class="item"><div class="item-top"><div><h3>آیس آمریکانو</h3><p class="desc">اسپرسو، آب خنک و یخ</p></div><div class="price" data-price="cold-1">— تومان</div></div></article>
+      <article class="item"><div class="item-top"><div><h3>آیس لاته</h3><p class="desc">اسپرسو و شیر سرد روی یخ</p></div><div class="price" data-price="cold-2">— تومان</div></div></article>
+      <article class="item"><div class="item-top"><div><h3>آیس موکا</h3><p class="desc">شکلات، اسپرسو و شیر سرد</p></div><div class="price" data-price="cold-3">— تومان</div></div></article>
+      <article class="item"><div class="item-top"><div><h3>آیس کارامل لاته</h3><p class="desc">لاته سرد با طعم کارامل</p></div><div class="price" data-price="cold-4">— تومان</div></div></article>
+    </div>
+  </section>
+
+  <section class="section" id="dessert" hidden>
+    <h2>دسرها</h2><div class="en">DESSERTS</div>
+    <div class="items">
+      <article class="item"><div class="item-top"><div><h3>چیزکیک</h3><p class="desc">چیزکیک لطیف با بافت خامه‌ای</p></div><div class="price" data-price="dessert-1">— تومان</div></div></article>
+      <article class="item"><div class="item-top"><div><h3>براونی شکلاتی</h3><p class="desc">براونی شکلاتی با مرکز نرم و غنی</p></div><div class="price" data-price="dessert-2">— تومان</div></div></article>
+      <article class="item"><div class="item-top"><div><h3>تیرامیسو</h3><p class="desc">لایه‌های کرم ماسکارپونه و قهوه</p></div><div class="price" data-price="dessert-3">— تومان</div></div></article>
+      <article class="item"><div class="item-top"><div><h3>کیک روز</h3><p class="desc">برای اطلاع از طعم امروز از ما بپرسید</p></div><div class="price" data-price="dessert-4">— تومان</div></div></article>
+    </div>
+  </section>
+</main>
+<footer>طَبَری · با عشق برای لحظه‌های خوش‌طعم</footer>
+<div id="editbar"><button id="editbtn">ویرایش قیمت‌ها</button></div>
+<script>
+const tabs=[...document.querySelectorAll('.tab')], sections=[...document.querySelectorAll('.section')];
+tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===t));sections.forEach(s=>s.hidden=s.id!==t.dataset.target)}));
+const btn=document.getElementById('editbtn');let editing=false;
+function loadPrices(){document.querySelectorAll('[data-price]').forEach(el=>{const v=localStorage.getItem('tabari-'+el.dataset.price);if(v)el.textContent=v})}
+btn.addEventListener('click',()=>{editing=!editing;document.body.classList.toggle('editing',editing);document.querySelectorAll('.price').forEach(el=>el.contentEditable=editing?'true':'false');btn.textContent=editing?'ذخیره قیمت‌ها':'ویرایش قیمت‌ها';if(!editing){document.querySelectorAll('[data-price]').forEach(el=>localStorage.setItem('tabari-'+el.dataset.price,el.textContent.trim()))}});
+loadPrices();
+</script>
+</body></html>
