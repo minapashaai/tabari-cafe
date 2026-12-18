@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -7,7 +8,8 @@
 <title>منوی کافه طَبَری</title>
 <style>
 :root{--ink:#2b1d17;--muted:#806d60;--cream:#f7f1e8;--paper:#fffaf3;--gold:#b58a54;--line:#e8dccd}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}
 header{background:linear-gradient(145deg,#211610,#493024);color:#fff7ed;text-align:center;padding:38px 20px 30px}
 .kicker{font-size:11px;letter-spacing:4px;color:#d8b98f;margin-bottom:12px}
 h1{font-family:Georgia,serif;font-size:42px;font-weight:500;letter-spacing:1px;margin:0}
@@ -22,77 +24,108 @@ main{max-width:760px;margin:auto;padding:25px 16px 55px}
 .section h2{font-size:19px;font-weight:600;margin:0 0 5px}
 .section .en{font-family:Georgia,serif;color:var(--gold);font-size:11px;letter-spacing:2px;direction:ltr;text-align:right}
 .items{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
-.item{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:15px 15px 13px;min-height:105px}
+.item{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:15px;min-height:105px;display:flex;gap:12px;align-items:flex-start}
+.item img{width:76px;height:76px;object-fit:cover;border-radius:9px;flex-shrink:0}
+.item-body{min-width:0;flex:1}
 .item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .item h3{font-size:14px;margin:0 0 7px;font-weight:650}
 .desc{font-size:11px;line-height:1.9;color:var(--muted);margin:0}
 .price{white-space:nowrap;color:#8c6237;font-size:12px;font-weight:700;min-width:72px;text-align:left}
-.price[contenteditable=true]{outline:1px dashed #c7a77e;border-radius:5px;padding:3px}
+.unavailable{font-size:10px;color:#9b4b3d;margin-top:7px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 20px 35px}
-#editbar{position:fixed;bottom:14px;left:14px;right:14px;display:flex;justify-content:center;pointer-events:none}
-#editbtn{pointer-events:auto;border:0;border-radius:30px;padding:12px 19px;background:#2b1d17;color:white;font-size:12px;box-shadow:0 5px 20px #0002}
-.note{display:none;background:#fff2d9;color:#6b4c27;border-radius:10px;padding:10px 12px;font-size:11px;line-height:1.8;margin:0 0 18px}
-body.editing .note{display:block}
+.status{background:#fff2d9;color:#6b4c27;border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.8;margin:0 0 18px;text-align:center}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:12px;padding:22px}
 @media(max-width:520px){.items{grid-template-columns:1fr}h1{font-size:37px}.item{min-height:0}}
-@media print{#editbar,.tabs,.note{display:none!important}body{background:white}header{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media print{.tabs,.status{display:none!important}body{background:white}header{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
 <body>
 <header>
-  <div class="kicker">COFFEE · DESSERT · MOMENTS</div>
-  <h1>طَبَری</h1>
-  <p class="subtitle">منوی کافه</p>
-  <div class="rule"></div>
+<div class="kicker">COFFEE · DESSERT · MOMENTS</div>
+<h1>طَبَری</h1>
+<p class="subtitle">منوی کافه</p>
+<div class="rule"></div>
 </header>
 <main>
-  <p class="intro">یک مکث کوتاه، یک فنجان قهوه و لحظه‌ای برای خودت.</p>
-  <div class="note">حالت ویرایش فعاله؛ روی قیمت‌ها بزن و مبلغ دلخواه رو وارد کن. تغییرات روی همین مرورگر ذخیره می‌شن.</div>
-  <nav class="tabs">
-    <button class="tab active" data-target="hot">قهوه گرم</button>
-    <button class="tab" data-target="cold">قهوه سرد</button>
-    <button class="tab" data-target="dessert">دسر</button>
-  </nav>
-
-  <section class="section" id="hot">
-    <h2>قهوه‌های گرم</h2><div class="en">HOT COFFEE</div>
-    <div class="items">
-      <article class="item"><div class="item-top"><div><h3>اسپرسو</h3><p class="desc">شات قهوه غلیظ با کرمای خوش‌عطر</p></div><div class="price" data-price="hot-1">— تومان</div></div></article>
-      <article class="item"><div class="item-top"><div><h3>آمریکانو</h3><p class="desc">اسپرسو و آب داغ؛ ساده و متعادل</p></div><div class="price" data-price="hot-2">— تومان</div></div></article>
-      <article class="item"><div class="item-top"><div><h3>کاپوچینو</h3><p class="desc">اسپرسو، شیر بخار داده و فوم لطیف</p></div><div class="price" data-price="hot-3">— تومان</div></div></article>
-      <article class="item"><div class="item-top"><div><h3>کافه لاته</h3><p class="desc">اسپرسو با شیر گرم و لایه‌ای از فوم</p></div><div class="price" data-price="hot-4">— تومان</div></div></article>
-      <article class="item"><div class="item-top"><div><h3>فلت وایت</h3><p class="desc">قهوه‌ای قوی با شیر میکروفوم یکدست</p></div><div class="price" data-price="hot-5">— تومان</div></div></article>
-      <article class="item"><div class="item-top"><div><h3>موکا</h3><p class="desc">ترکیب اسپرسو، شکلات و شیر</p></div><div class="price" data-price="hot-6">— تومان</div></div></article>
-    </div>
-  </section>
-
-  <section class="section" id="cold" hidden>
-    <h2>قهوه‌های سرد</h2><div class="en">ICED COFFEE</div>
-    <div class="items">
-      <article class="item"><div class="item-top"><div><h3>آیس آمریکانو</h3><p class="desc">اسپرسو، آب خنک و یخ</p></div><div class="price" data-price="cold-1">— تومان</div></div></article>
-      <article class="item"><div class="item-top"><div><h3>آیس لاته</h3><p class="desc">اسپرسو و شیر سرد روی یخ</p></div><div class="price" data-price="cold-2">— تومان</div></div></article>
-      <article class="item"><div class="item-top"><div><h3>آیس موکا</h3><p class="desc">شکلات، اسپرسو و شیر سرد</p></div><div class="price" data-price="cold-3">— تومان</div></div></article>
-      <article class="item"><div class="item-top"><div><h3>آیس کارامل لاته</h3><p class="desc">لاته سرد با طعم کارامل</p></div><div class="price" data-price="cold-4">— تومان</div></div></article>
-    </div>
-  </section>
-
-  <section class="section" id="dessert" hidden>
-    <h2>دسرها</h2><div class="en">DESSERTS</div>
-    <div class="items">
-      <article class="item"><div class="item-top"><div><h3>چیزکیک</h3><p class="desc">چیزکیک لطیف با بافت خامه‌ای</p></div><div class="price" data-price="dessert-1">— تومان</div></div></article>
-      <article class="item"><div class="item-top"><div><h3>براونی شکلاتی</h3><p class="desc">براونی شکلاتی با مرکز نرم و غنی</p></div><div class="price" data-price="dessert-2">— تومان</div></div></article>
-      <article class="item"><div class="item-top"><div><h3>تیرامیسو</h3><p class="desc">لایه‌های کرم ماسکارپونه و قهوه</p></div><div class="price" data-price="dessert-3">— تومان</div></div></article>
-      <article class="item"><div class="item-top"><div><h3>کیک روز</h3><p class="desc">برای اطلاع از طعم امروز از ما بپرسید</p></div><div class="price" data-price="dessert-4">— تومان</div></div></article>
-    </div>
-  </section>
+<p class="intro">یک مکث کوتاه، یک فنجان قهوه و لحظه‌ای برای خودت.</p>
+<div id="status" class="status">در حال دریافت منوی به‌روز...</div>
+<nav class="tabs" id="tabs" aria-label="دسته‌بندی منو"></nav>
+<div id="menu"></div>
 </main>
 <footer>طَبَری · با عشق برای لحظه‌های خوش‌طعم</footer>
-<div id="editbar"><button id="editbtn">ویرایش قیمت‌ها</button></div>
 <script>
-const tabs=[...document.querySelectorAll('.tab')], sections=[...document.querySelectorAll('.section')];
-tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===t));sections.forEach(s=>s.hidden=s.id!==t.dataset.target)}));
-const btn=document.getElementById('editbtn');let editing=false;
-function loadPrices(){document.querySelectorAll('[data-price]').forEach(el=>{const v=localStorage.getItem('tabari-'+el.dataset.price);if(v)el.textContent=v})}
-btn.addEventListener('click',()=>{editing=!editing;document.body.classList.toggle('editing',editing);document.querySelectorAll('.price').forEach(el=>el.contentEditable=editing?'true':'false');btn.textContent=editing?'ذخیره قیمت‌ها':'ویرایش قیمت‌ها';if(!editing){document.querySelectorAll('[data-price]').forEach(el=>localStorage.setItem('tabari-'+el.dataset.price,el.textContent.trim()))}});
-loadPrices();
+const API_BASE = "https://tabari-menu-api.2minapasha.workers.dev";
+const menuEl = document.getElementById("menu");
+const tabsEl = document.getElementById("tabs");
+const statusEl = document.getElementById("status");
+
+function escapeHtml(value) {
+ return String(value ?? "").replace(/[&<>"']/g, ch => ({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[ch]);
+}
+function money(value) {
+ const n = Number(value);
+ if (!Number.isFinite(n)) return "—";
+ return new Intl.NumberFormat("fa-IR").format(n) + " تومان";
+}
+function categoryEnglish(name) {
+ const s = String(name || "").toLowerCase();
+ if (s.includes("گرم")) return "HOT COFFEE";
+ if (s.includes("سرد")) return "ICED COFFEE";
+ if (s.includes("دسر")) return "DESSERTS";
+ return "MENU";
+}
+function renderMenu(data) {
+ const categories = Array.isArray(data.categories) ? data.categories : [];
+ const products = Array.isArray(data.products) ? data.products : [];
+
+ if (!categories.length) {
+  statusEl.textContent = "هنوز دسته‌بندی‌ای برای نمایش ثبت نشده است.";
+  tabsEl.innerHTML = "";
+  menuEl.innerHTML = "";
+  return;
+ }
+
+ statusEl.hidden = true;
+ tabsEl.innerHTML = categories.map((cat, i) =>
+  `<button class="tab${i===0?" active":""}" type="button" data-id="${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</button>`
+ ).join("");
+
+ menuEl.innerHTML = categories.map((cat, i) => {
+  const items = products.filter(p => String(p.category_id) === String(cat.id));
+  const cards = items.length ? items.map(p => {
+   const image = p.image_url ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" loading="lazy">` : "";
+   const unavailable = Number(p.is_available) === 0 ? `<div class="unavailable">فعلاً موجود نیست</div>` : "";
+   return `<article class="item">${image}<div class="item-body"><div class="item-top"><div><h3>${escapeHtml(p.name)}</h3><p class="desc">${escapeHtml(p.description || "")}</p></div><div class="price">${money(p.price)}</div></div>${unavailable}</div></article>`;
+  }).join("") : `<div class="empty">محصولی در این دسته ثبت نشده است.</div>`;
+
+  return `<section class="section" id="category-${escapeHtml(cat.id)}" ${i===0?"":"hidden"}><h2>${escapeHtml(cat.name)}</h2><div class="en">${categoryEnglish(cat.name)}</div><div class="items">${cards}</div></section>`;
+ }).join("");
+
+ tabsEl.querySelectorAll(".tab").forEach(button => button.addEventListener("click", () => {
+  tabsEl.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === button));
+  menuEl.querySelectorAll(".section").forEach(section => {
+   section.hidden = section.id !== "category-" + button.dataset.id;
+  });
+ }));
+}
+async function loadMenu() {
+ try {
+  const response = await fetch(API_BASE + "/api/menu");
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  const data = await response.json();
+  if (!data || !Array.isArray(data.categories) || !Array.isArray(data.products)) {
+   throw new Error("Invalid API response");
+  }
+  renderMenu(data);
+ } catch (error) {
+  statusEl.hidden = false;
+  statusEl.textContent = "بارگذاری منو انجام نشد. لطفاً اتصال اینترنت را بررسی کنید و صفحه را دوباره بارگذاری کنید.";
+  console.error("Menu loading error:", error);
+ }
+}
+loadMenu();
 </script>
-</body></html>
+</body>
+</html>
