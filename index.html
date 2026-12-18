@@ -1,98 +1,262 @@
 
-<script>
-const API_BASE = "https://tabari-menu-api.2minapasha.workers.dev";
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171512">
+<title>منوی کافه طَبَری</title>
+<style>
+:root {
+  --bg:#171512;
+  --surface:#211e19;
+  --cream:#f3eadc;
+  --muted:#b7a995;
+  --gold:#c8a477;
+  --line:#45392d;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--cream);
+  font-family:Tahoma, sans-serif;
+}
+header {
+  padding:35px 18px 28px;
+  text-align:center;
+  background:linear-gradient(160deg,#33271d,#1c1915);
+  border-bottom:1px solid var(--line);
+}
+.brand-en {
+  font-size:10px;
+  letter-spacing:5px;
+  color:var(--gold);
+  direction:ltr;
+}
+.brand {
+  font-size:42px;
+  font-weight:600;
+  margin:8px 0;
+}
+.tag {font-size:12px;color:var(--muted)}
+main {max-width:900px;margin:auto;padding:25px 16px 55px}
+.intro {text-align:center;margin-bottom:24px}
+.intro h2 {font-size:19px;font-weight:500}
+.intro p {font-size:11px;color:var(--muted);line-height:2}
+.tabs {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:25px;
+}
+.tab {
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--muted);
+  border-radius:30px;
+  padding:10px 18px;
+  font-size:12px;
+  cursor:pointer;
+}
+.tab.active {
+  background:var(--gold);
+  color:#201912;
+  border-color:var(--gold);
+}
+.section {margin:25px 0}
+.section h2 {font-size:17px;font-weight:500}
+.en {
+  font-family:Georgia,serif;
+  color:var(--gold);
+  font-size:10px;
+  letter-spacing:2px;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:15px;
+}
+.item {
+  background:var(--surface);
+  border:1px solid #342c23;
+  border-radius:13px;
+  padding:16px;
+  min-width:0;
+}
+.item-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+}
+.item h3 {font-size:14px;margin:0 0 8px}
+.desc {
+  font-size:11px;
+  color:var(--muted);
+  line-height:2;
+  margin:0;
+}
+.price {
+  white-space:nowrap;
+  color:#e5c69b;
+  font-size:12px;
+  font-weight:bold;
+}
+.unavailable {
+  font-size:10px;
+  color:#d5a26c;
+  margin-top:10px;
+}
+.product-image {
+  width:100%;
+  max-height:170px;
+  object-fit:cover;
+  border-radius:9px;
+  margin-bottom:12px;
+}
+#status {
+  text-align:center;
+  color:#d5a26c;
+  font-size:13px;
+  line-height:2;
+  padding:20px;
+}
+.empty {color:var(--muted);font-size:12px}
+footer {
+  text-align:center;
+  border-top:1px solid var(--line);
+  padding:25px;
+  color:var(--muted);
+  font-size:11px;
+}
+@media(max-width:520px) {
+  .grid {grid-template-columns:1fr}
+  .brand {font-size:36px}
+}
+</style>
+</head>
+<body>
 
-const menuEl = document.getElementById("menu");
+<header>
+  <div class="brand-en">TABARI COFFEE HOUSE</div>
+  <div class="brand">طَبَری</div>
+  <div class="tag">قهوه‌ای برای لحظه‌های ماندگار</div>
+</header>
+
+<main>
+  <div class="intro">
+    <h2>منوی تخصصی قهوه و دسر</h2>
+    <p>با سلیقه انتخاب کنید؛ از اولین جرعه تا آخرین لقمه</p>
+  </div>
+
+  <nav class="tabs" id="tabs"></nav>
+  <div id="status">در حال بارگذاری منو...</div>
+  <div id="menu"></div>
+</main>
+
+<footer>
+  طَبَری · کافه‌ای برای مکث‌های دلنشین<br>
+  تمامی قیمت‌ها به تومان هستند.
+</footer>
+
+<script>
+const API_URL = "https://tabari-menu-api.2minapasha.workers.dev/api/menu";
+
 const tabsEl = document.getElementById("tabs");
+const menuEl = document.getElementById("menu");
 const statusEl = document.getElementById("status");
 
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[ch]);
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
 }
 
-function money(value) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return "—";
-  return new Intl.NumberFormat("fa-IR").format(n) + " تومان";
+function formatPrice(value) {
+  const price = Number(value);
+  if (!Number.isFinite(price) || price <= 0) {
+    return "قیمت اعلام نشده";
+  }
+  return price.toLocaleString("fa-IR") + " تومان";
 }
 
-function categoryEnglish(name) {
-  const s = String(name || "").toLowerCase();
-  if (s.includes("گرم")) return "HOT COFFEE";
-  if (s.includes("سرد")) return "ICED COFFEE";
-  if (s.includes("دسر")) return "DESSERTS";
+function englishName(name) {
+  if (name.includes("گرم")) return "HOT COFFEE";
+  if (name.includes("سرد")) return "ICED COFFEE";
+  if (name.includes("دسر")) return "DESSERTS";
   return "MENU";
 }
 
 function renderMenu(categories) {
   if (!Array.isArray(categories) || categories.length === 0) {
-    statusEl.hidden = false;
-    statusEl.textContent = "هنوز دسته‌بندی‌ای برای نمایش ثبت نشده است.";
-    tabsEl.innerHTML = "";
-    menuEl.innerHTML = "";
+    statusEl.textContent = "هنوز محصولی ثبت نشده است.";
     return;
   }
 
-  statusEl.hidden = true;
+  statusEl.style.display = "none";
 
-  tabsEl.innerHTML = categories.map((cat, i) =>
-    `<button class="tab${i === 0 ? " active" : ""}"
-    type="button" data-id="${escapeHtml(cat.id)}">
-    ${escapeHtml(cat.name)}</button>`
-  ).join("");
+  tabsEl.innerHTML = categories.map((cat, index) => `
+    <button class="tab ${index === 0 ? "active" : ""}"
+      data-id="${safe(cat.id)}">
+      ${safe(cat.name)}
+    </button>
+  `).join("");
 
-  menuEl.innerHTML = categories.map((cat, i) => {
+  menuEl.innerHTML = categories.map((cat, index) => {
     const products = Array.isArray(cat.products) ? cat.products : [];
-
-    const cards = products.length
-      ? products.map(p => {
-          const image = p.image_url
-            ? `<img src="${escapeHtml(p.image_url)}"
-                 alt="${escapeHtml(p.name)}" loading="lazy">`
-            : "";
-
-          const unavailable = Number(p.is_available) === 0
-            ? `<div class="unavailable">فعلاً موجود نیست</div>`
-            : "";
-
-          return `
-            <article class="item">
-              ${image}
-              <div class="item-body">
-                <div class="item-top">
-                  <div>
-                    <h3>${escapeHtml(p.name)}</h3>
-                    <p class="desc">${escapeHtml(p.description || "")}</p>
-                  </div>
-                  <div class="price">${money(p.price)}</div>
-                </div>
-                ${unavailable}
-              </div>
-            </article>`;
-        }).join("")
-      : `<div class="empty">محصولی در این دسته ثبت نشده است.</div>`;
 
     return `
       <section class="section"
-        id="category-${escapeHtml(cat.id)}"
-        ${i === 0 ? "" : "hidden"}>
-        <h2>${escapeHtml(cat.name)}</h2>
-        <div class="en">${categoryEnglish(cat.name)}</div>
-        <div class="items">${cards}</div>
-      </section>`;
+        id="category-${safe(cat.id)}"
+        ${index === 0 ? "" : "hidden"}>
+
+        <h2>${safe(cat.name)}</h2>
+        <div class="en">${englishName(cat.name)}</div>
+
+        <div class="grid">
+          ${products.length ? products.map(product => `
+            <article class="item">
+
+              ${product.image_url ? `
+                <img class="product-image"
+                  src="${safe(product.image_url)}"
+                  alt="${safe(product.name)}">
+              ` : ""}
+
+              <div class="item-top">
+                <div>
+                  <h3>${safe(product.name)}</h3>
+                  <p class="desc">${safe(product.description)}</p>
+                </div>
+
+                <div class="price">
+                  ${formatPrice(product.price)}
+                </div>
+              </div>
+
+              ${Number(product.is_available) === 0
+                ? '<div class="unavailable">فعلاً موجود نیست</div>'
+                : ''}
+
+            </article>
+          `).join("") : '<p class="empty">محصولی ثبت نشده است.</p>'}
+        </div>
+      </section>
+    `;
   }).join("");
 
   tabsEl.querySelectorAll(".tab").forEach(button => {
     button.addEventListener("click", () => {
-      tabsEl.querySelectorAll(".tab").forEach(b =>
-        b.classList.toggle("active", b === button)
-      );
+      tabsEl.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.toggle("active", tab === button);
+      });
 
       menuEl.querySelectorAll(".section").forEach(section => {
         section.hidden =
@@ -104,7 +268,7 @@ function renderMenu(categories) {
 
 async function loadMenu() {
   try {
-    const response = await fetch(API_BASE + "/api/menu");
+    const response = await fetch(API_URL);
 
     if (!response.ok) {
       throw new Error("HTTP " + response.status);
@@ -113,19 +277,20 @@ async function loadMenu() {
     const data = await response.json();
 
     if (!Array.isArray(data)) {
-      throw new Error("Invalid API response");
+      throw new Error("ساختار پاسخ API معتبر نیست");
     }
 
     renderMenu(data);
 
   } catch (error) {
-    statusEl.hidden = false;
+    console.error(error);
     statusEl.textContent =
-      "بارگذاری منو انجام نشد. لطفاً صفحه را دوباره بارگذاری کنید.";
-
-    console.error("Menu loading error:", error);
+      "بارگذاری منو انجام نشد. لطفاً اتصال را بررسی کنید.";
   }
 }
 
 loadMenu();
 </script>
+
+</body>
+</html>
