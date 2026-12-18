@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدیریت منوی کافه طبری</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4efe7;color:#30271f;font-family:Tahoma,sans-serif}
+header{background:#292019;color:#f5eadb;padding:22px;text-align:center}
+header h1{margin:0;font-size:23px}
+header p{font-size:12px;color:#cbb69b}
+main{max-width:850px;margin:25px auto;padding:0 14px}
+.panel{background:white;border:1px solid #e6ddd1;border-radius:14px;padding:20px;margin-bottom:18px}
+h2{font-size:17px;margin:0 0 16px}
+input,select,textarea,button{font-family:inherit;font-size:13px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd2c4;border-radius:8px;margin:6px 0 12px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+button{border:0;border-radius:8px;padding:11px 16px;cursor:pointer;background:#9a754c;color:white}
+button.secondary{background:#eee5da;color:#473728}
+button.danger{background:#a94436}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.item{border:1px solid #e9e1d7;border-radius:10px;padding:13px;margin:10px 0}
+.item strong{display:block;margin-bottom:7px}
+.small{font-size:11px;color:#887967;line-height:2}
+.hidden{display:none!important}
+#message{padding:10px;border-radius:8px;margin:10px 0;font-size:12px;line-height:2}
+#message:empty{display:none}
+.ok{background:#e8f4e8;color:#28652c}
+.err{background:#fbe9e6;color:#9b3024}
+img.preview{max-width:120px;max-height:100px;display:block;border-radius:8px;margin:8px 0}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+hr{border:0;border-top:1px solid #eee5da;margin:18px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>مدیریت کافه طَبَری</h1>
+  <p>پنل مدیریت منو</p>
+</header>
+
+<main>
+  <div id="message"></div>
+
+  <section id="loginPanel" class="panel">
+    <h2>ورود مدیر</h2>
+    <label>رمز عبور</label>
+    <input id="password" type="password" placeholder="رمز عبور مدیریت">
+    <button id="loginBtn" onclick="login()">ورود به پنل</button>
+  </section>
+
+  <div id="dashboard" class="hidden">
+
+    <section class="panel">
+      <div class="row">
+        <h2>دسته‌بندی‌ها</h2>
+        <button class="secondary" onclick="loadAll()">بروزرسانی</button>
+      </div>
+      <div id="categoriesList"></div>
+      <hr>
+      <h2>افزودن دسته‌بندی جدید</h2>
+      <input id="categoryName" placeholder="مثلاً نوشیدنی‌های گرم">
+      <button onclick="addCategory()">افزودن دسته‌بندی</button>
+    </section>
+
+    <section class="panel">
+      <h2 id="productTitle">افزودن محصول جدید</h2>
+
+      <label>دسته‌بندی</label>
+      <select id="productCategory"></select>
+
+      <label>نام محصول</label>
+      <input id="productName" placeholder="مثلاً لاته">
+
+      <label>توضیحات</label>
+      <textarea id="productDescription" placeholder="توضیح کوتاه محصول"></textarea>
+
+      <label>قیمت به تومان</label>
+      <input id="productPrice" type="number" min="0" placeholder="مثلاً 120000">
+
+      <label>تصویر محصول (حداکثر ۱ مگابایت)</label>
+      <input id="productImage" type="file" accept="image/jpeg,image/png,image/webp">
+      <div class="small">فرمت مجاز: JPG، PNG و WebP</div>
+      <img id="imagePreview" class="preview hidden" alt="پیش‌نمایش تصویر">
+
+      <label class="row" style="justify-content:flex-start">
+        <input id="productAvailable" type="checkbox" checked style="width:auto;margin:8px">
+        محصول موجود است
+      </label>
+
+      <div class="actions">
+        <button id="saveProductBtn" onclick="saveProduct()">ذخیره محصول</button>
+        <button class="secondary hidden" id="cancelEditBtn" onclick="resetForm()">لغو ویرایش</button>
+      </div>
+      <input id="editingId" type="hidden">
+    </section>
+
+    <section class="panel">
+      <h2>محصولات ثبت‌شده</h2>
+      <div id="productsList"></div>
+    </section>
+
+    <button class="danger" onclick="logout()">خروج از پنل</button>
+  </div>
+</main>
+
+<script>
+const API = "https://tabari-menu-api.2minapasha.workers.dev";
+let token = sessionStorage.getItem("tabari_admin_token") || "";
+let categories = [];
+let products = [];
+
+const $ = id => document.getElementById(id);
+
+function message(text, type="ok"){
+  $("message").textContent = text;
+  $("message").className = type;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function request(path, options={}){
+  const headers = {...(options.headers || {})};
+  if(token) headers.Authorization = "Bearer " + token;
+  if(options.body) headers["Content-Type"] = "application/json";
+
+  const response = await fetch(API + path, {...options,headers});
+  const data = await response.json().catch(()=>({}));
+
+  if(!response.ok){
+    if(response.status === 401 && path !== "/api/login"){
+      logout();
+    }
+    throw new Error(data.error || data.detail || "خطا در ارتباط با سرور");
+  }
+  return data;
+}
+
+async function login(){
+  const password = $("password").value;
+  if(!password) return message("رمز عبور را وارد کن.","err");
+
+  $("loginBtn").disabled = true;
+  try{
+    const data = await request("/api/login",{
+      method:"POST",
+      body:JSON.stringify({password})
+    });
+    if(!data.token) throw new Error("توکن ورود دریافت نشد.");
+    token = data.token;
+    sessionStorage.setItem("tabari_admin_token",token);
+    $("loginPanel").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+    $("password").value = "";
+    await loadAll();
+    message("با موفقیت وارد شدی.");
+  }catch(e){
+    message(e.message,"err");
+  }finally{
+    $("loginBtn").disabled = false;
+  }
+}
+
+function logout(){
+  token = "";
+  sessionStorage.removeItem("tabari_admin_token");
+  $("dashboard").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
+  message("از پنل خارج شدی.");
+}
+
+async function loadAll(){
+  try{
+    const [catData,menuData] = await Promise.all([
+      request("/api/admin/categories"),
+      request("/api/menu")
+    ]);
+
+    categories = Array.isArray(catData)
+      ? catData
+      : (catData.categories || []);
+
+    if(Array.isArray(menuData)){
+      products = menuData.flatMap(c =>
+        (c.products || []).map(p => ({...p,category_id:p.category_id || c.id}))
+      );
+    }else{
+      categories = categories.length ? categories : (menuData.categories || []);
+      products = menuData.products || [];
+    }
+
+    renderCategories();
+    renderProducts();
+    fillCategorySelect();
+  }catch(e){
+    message(e.message,"err");
+  }
+}
+
+function renderCategories(){
+  $("categoriesList").innerHTML = categories.length
+    ? categories.map(c => `
+      <div class="item">
+        <strong>${escapeHtml(c.name)}</strong>
+        <div class="small">شناسه: ${c.id}</div>
+        <button class="danger" onclick="deleteCategory(${Number(c.id)})">حذف دسته‌بندی</button>
+      </div>
+    `).join("")
+    : '<p class="small">هنوز دسته‌بندی ثبت نشده است.</p>';
+}
+
+function fillCategorySelect(){
+  $("productCategory").innerHTML = categories.map(c =>
+    `<option value="${Number(c.id)}">${escapeHtml(c.name)}</option>`
+  ).join("");
+}
+
+function renderProducts(){
+  $("productsList").innerHTML = products.length
+    ? products.map(p => {
+      const cat = categories.find(c => Number(c.id) === Number(p.category_id));
+      return `
+        <div class="item">
+          <strong>${escapeHtml(p.name)}</strong>
+          <div class="small">
+            دسته: ${escapeHtml(cat ? cat.name : "بدون دسته‌بندی")}<br>
+            قیمت: ${Number(p.price || 0).toLocaleString("fa-IR")} تومان<br>
+            وضعیت: ${Number(p.is_available) === 0 ? "ناموجود" : "موجود"}
+          </div>
+          ${p.image_url ? `<img class="preview" src="${escapeHtml(p.image_url)}" alt="">` : ""}
+          <div class="actions">
+            <button class="secondary" onclick="editProduct(${Number(p.id)})">ویرایش</button>
+            <button class="danger" onclick="deleteProduct(${Number(p.id)})">حذف</button>
+          </div>
+        </div>
+      `;
+    }).join("")
+    : '<p class="small">هنوز محصولی ثبت نشده است.</p>';
+}
+
+async function addCategory(){
+  const name = $("categoryName").value.trim();
+  if(!name) return message("نام دسته‌بندی را وارد کن.","err");
+
+  try{
+    await request("/api/admin/categories",{
+      method:"POST",
+      body:JSON.stringify({name})
+    });
+    $("categoryName").value = "";
+    await loadAll();
+    message("دسته‌بندی اضافه شد.");
+  }catch(e){message(e.message,"err");}
+}
+
+async function deleteCategory(id){
+  if(!confirm("با حذف این دسته‌بندی، محصولات داخل آن هم حذف می‌شوند. ادامه می‌دهی؟")) return;
+  try{
+    await request("/api/admin/categories/" + id,{method:"DELETE"});
+    resetForm();
+    await loadAll();
+    message("دسته‌بندی حذف شد.");
+  }catch(e){message(e.message,"err");}
+}
+
+function editProduct(id){
+  const p = products.find(x => Number(x.id) === id);
+  if(!p) return;
+
+  $("editingId").value = p.id;
+  $("productTitle").textContent = "ویرایش محصول";
+  $("productCategory").value = p.category_id || "";
+  $("productName").value = p.name || "";
+  $("productDescription").value = p.description || "";
+  $("productPrice").value = p.price || 0;
+  $("productAvailable").checked = Number(p.is_available) !== 0;
+  $("productImage").value = "";
+  $("imagePreview").classList.toggle("hidden",!p.image_url);
+  if(p.image_url) $("imagePreview").src = p.image_url;
+  $("cancelEditBtn").classList.remove("hidden");
+  $("saveProductBtn").textContent = "ذخیره تغییرات";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetForm(){
+  $("editingId").value = "";
+  $("productTitle").textContent = "افزودن محصول جدید";
+  $("productName").value = "";
+  $("productDescription").value = "";
+  $("productPrice").value = "";
+  $("productImage").value = "";
+  $("productAvailable").checked = true;
+  $("imagePreview").classList.add("hidden");
+  $("cancelEditBtn").classList.add("hidden");
+  $("saveProductBtn").textContent = "ذخیره محصول";
+}
+
+$("productImage").addEventListener("change",()=>{
+  const file = $("productImage").files[0];
+  if(!file) return;
+  if(file.size > 1024*1024){
+    $("productImage").value = "";
+    $("imagePreview").classList.add("hidden");
+    return message("حجم عکس باید حداکثر ۱ مگابایت باشد.","err");
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    $("imagePreview").src = reader.result;
+    $("imagePreview").classList.remove("hidden");
+  };
+  reader.readAsDataURL(file);
+});
+
+async function uploadImage(file){
+  if(file.size > 1024*1024) throw new Error("حجم عکس بیشتر از ۱ مگابایت است.");
+  const dataUrl = await new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("خواندن عکس ناموفق بود."));
+    reader.readAsDataURL(file);
+  });
+
+  let result = await request("/api/admin/upload",{
+    method:"POST",
+    body:JSON.stringify({image:dataUrl})
+  });
+
+  if(result.url || result.image_url) return result.url || result.image_url;
+
+  throw new Error(result.error || "آپلود عکس ناموفق بود.");
+}
+
+async function saveProduct(){
+  const id = $("editingId").value;
+  const name = $("productName").value.trim();
+  const price = Number($("productPrice").value);
+  const category_id = Number($("productCategory").value);
+
+  if(!name) return message("نام محصول را وارد کن.","err");
+  if(!category_id) return message("یک دسته‌بندی انتخاب کن.","err");
+  if(!Number.isFinite(price) || price < 0) return message("قیمت معتبر نیست.","err");
+
+  const button = $("saveProductBtn");
+  button.disabled = true;
+
+  try{
+    const old = products.find(p => Number(p.id) === Number(id));
+    let image_url = old ? old.image_url : null;
+    const file = $("productImage").files[0];
+
+    if(file) image_url = await uploadImage(file);
+
+    const body = {
+      category_id,
+      name,
+      description:$("productDescription").value.trim(),
+      price,
+      image_url,
+      is_available:$("productAvailable").checked,
+      sort_order:old ? Number(old.sort_order || 0) : 0
+    };
+
+    if(id){
+      await request("/api/admin/products/" + id,{
+        method:"PUT",
+        body:JSON.stringify(body)
+      });
+    }else{
+      await request("/api/admin/products",{
+        method:"POST",
+        body:JSON.stringify(body)
+      });
+    }
+
+    resetForm();
+    await loadAll();
+    message("محصول ذخیره شد.");
+  }catch(e){
+    message(e.message,"err");
+  }finally{
+    button.disabled = false;
+  }
+}
+
+async function deleteProduct(id){
+  if(!confirm("این محصول حذف شود؟")) return;
+  try{
+    await request("/api/admin/products/" + id,{method:"DELETE"});
+    await loadAll();
+    message("محصول حذف شد.");
+  }catch(e){message(e.message,"err");}
+}
+
+function escapeHtml(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+if(token){
+  $("loginPanel").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  loadAll();
+}
+</script>
+</body>
+</html>
